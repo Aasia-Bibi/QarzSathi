@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QarzSaathi — Har Hisaab Ka Saathi</title>
+<style>
+  :root{
+    --teal-900:#075e54; --teal-700:#0d3b3a; --teal-500:#1f8b86;
+    --green:#25d366; --cream:#faf7f1; --ink:#1c2422; --ink-soft:#54615d;
+    --line:#dfe3e0; --white:#ffffff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;
+    color:var(--ink); background:var(--cream); line-height:1.6;
+  }
+  .container{max-width:960px; margin:0 auto; padding:0 24px;}
+  header{
+    background:linear-gradient(135deg,var(--teal-900),var(--teal-500));
+    color:white; padding:64px 0 56px; text-align:center;
+  }
+  header h1{font-size:42px; font-weight:800; margin-bottom:8px;}
+  header .tagline{font-size:20px; opacity:0.95; font-weight:500;}
+  header .badge{
+    display:inline-block; margin-top:20px; padding:8px 16px;
+    background:rgba(255,255,255,0.15); border-radius:20px; font-size:13px;
+  }
+  .cta{
+    display:flex; gap:16px; justify-content:center; flex-wrap:wrap;
+    margin-top:32px;
+  }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:14px 28px; border-radius:8px; font-size:16px; font-weight:600;
+    text-decoration:none; transition:transform .15s, box-shadow .15s;
+  }
+  .btn:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,0.18);}
+  .btn-primary{background:var(--green); color:#fff;}
+  .btn-secondary{background:#fff; color:var(--teal-900);}
+  section{padding:56px 0;}
+  section.alt{background:#fff; border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  h2{font-size:28px; color:var(--teal-900); margin-bottom:18px;}
+  h3{font-size:18px; color:var(--teal-700); margin:22px 0 8px;}
+  p{margin-bottom:14px; color:var(--ink-soft);}
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:24px; margin-top:24px;}
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:12px;
+    padding:24px; box-shadow:0 2px 8px rgba(0,0,0,0.04);
+  }
+  .card .icon{font-size:32px; margin-bottom:12px;}
+  .card h3{margin-top:0;}
+  .ur{font-style:italic; color:var(--ink-soft);}
+  footer{
+    text-align:center; padding:32px 24px; font-size:13px; color:var(--ink-soft);
+    border-top:1px solid var(--line);
+  }
+  .warning{
+    background:#fbeae6; border-left:4px solid #b3432f; padding:14px 18px;
+    border-radius:6px; color:#5c2b22; margin-top:18px; font-size:14px;
+  }
+  code{background:#eef2f1; padding:2px 6px; border-radius:4px; font-size:13px;}
+  @media (max-width:640px){
+    header h1{font-size:32px;}
+    header .tagline{font-size:17px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>QarzSaathi</h1>
+    <div class="tagline">Har Hisaab Ka Saathi</div>
+    <div class="badge">Bano Qabil AI Hackathon 2026 · Financial Inclusion Track</div>
+    <div class="cta">
+      <a class="btn btn-primary" href="chat.html">Try the Chat Demo</a>
+      <a class="btn btn-secondary" href="index.html">Judge Dashboard</a>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="container">
+    <h2>What is QarzSaathi?</h2>
+    <p>
+      QarzSaathi is a WhatsApp-native AI assistant that helps unbanked Pakistanis build a
+      <strong>transparent Trust Score</strong> from informal financial records (khata, utility bills, mandi receipts),
+      matches them to real microfinance schemes, and protects them from exploitative lending.
+    </p>
+    <p class="ur">
+      QarzSaathi unbanked Pakistanion ki madad karta hai apna Trust Score banane mein — khata, bill, ya receipt ki
+      photo bhej kar — aur unko sahi loan scheme aur fair deal check ki information deta hai.
+    </p>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="container">
+    <h2>How it works</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="icon">📱</div>
+        <h3>1. Chat on WhatsApp or Browser</h3>
+        <p>Users answer simple questions in Roman Urdu and upload photos of their financial records.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🧠</div>
+        <h3>2. OCR + Trust Score</h3>
+        <p>OCR extracts amounts and dates. A rule-based, explainable engine converts them into a 0-100 Trust Score.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🤝</div>
+        <h3>3. Scheme Matching</h3>
+        <p>Matches the user's profile and score against curated schemes like Akhuwat Qarz-e-Hasna and NRSP Microcredit.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🛡️</div>
+        <h3>4. Fair Deal Check</h3>
+        <p>Flags exploitative lender terms (high implied interest, crop-tying) before the user signs anything.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>Try it now</h2>
+    <p>
+      The fastest way to experience QarzSaathi is the browser chat below. No phone number or sign-up required.
+      Your session is stored locally and appears live in the judge dashboard.
+    </p>
+    <div class="cta" style="justify-content:flex-start; margin-top:20px;">
+      <a class="btn btn-primary" href="chat.html">Open Chat Demo</a>
+      <a class="btn btn-secondary" href="index.html">Open Judge Dashboard</a>
+    </div>
+    <div class="warning">
+      <strong>Note:</strong> Both the chat demo and judge dashboard auto-detect the API base. They use
+      <code>http://localhost:8000</code> during local development and fall back to the current origin when
+      deployed. Run the backend with the README instructions and everything works from one URL.
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="container">
+    <h2>Important project facts</h2>
+    <h3>Dataset & model</h3>
+    <p>
+      QarzSaathi does <strong>not</strong> rely on a pre-trained black-box ML model or a large labelled dataset.
+      The Trust Score is a transparent, rule-based engine. The Fair Deal Check uses a deterministic rule layer first,
+      with an optional LLM explanation layer on top. This keeps the system explainable and avoids bias from scraped data.
+    </p>
+    <h3>Database & data security</h3>
+    <p>
+      All user profiles, transactions, scores, scheme matches, and fair-deal checks are stored in an SQLite database
+      (<code>backend/database/qarzsaathi.db</code>). For the hackathon build, encryption-at-rest and full production-grade
+      access controls are <strong>not implemented</strong> — this is explicitly listed as a known gap in the README.
+    </p>
+    <h3>Language</h3>
+    <p>
+      The chatbot interacts in <strong>Roman Urdu</strong> — Urdu words written in English letters — which is widely
+      readable by low-literacy users in Pakistan who may not read Urdu script fluently.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    QarzSaathi · Bano Qabil AI Hackathon 2026 · Financial Inclusion Track ·
+    <span style="color:var(--ink-soft);">Submission source code provided with project</span>
+  </div>
+</footer>
+
+</body>
+</html>

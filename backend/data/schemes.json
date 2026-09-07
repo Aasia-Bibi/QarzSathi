@@ -1,0 +1,63 @@
+[
+  {
+    "scheme_id": "akhuwat_qeh_general",
+    "name": "Akhuwat Qarz-e-Hasna (General)",
+    "institution": "Akhuwat Foundation",
+    "type": "interest_free",
+    "min_amount": 10000,
+    "max_amount": 100000,
+    "eligible_occupations": ["vendor", "home_based_entrepreneur", "small_business"],
+    "min_trust_score": 40,
+    "min_age": 18,
+    "max_age": 65,
+    "required_documents": ["CNIC copy", "2 guarantor references", "proof of residence"],
+    "region": "nationwide",
+    "notes_ur": "Interest-free loan, guarantor ki zaroorat hai. Chota business shuru ya barhane ke liye."
+  },
+  {
+    "scheme_id": "akhuwat_agri",
+    "name": "Akhuwat Qarz-e-Hasna (Agriculture)",
+    "institution": "Akhuwat Foundation",
+    "type": "interest_free",
+    "min_amount": 15000,
+    "max_amount": 150000,
+    "eligible_occupations": ["farmer"],
+    "min_trust_score": 35,
+    "min_age": 18,
+    "max_age": 65,
+    "required_documents": ["CNIC copy", "land ownership/tenancy proof or arthi letter", "2 guarantor references"],
+    "region": "nationwide",
+    "notes_ur": "Chote kisano (1-5 acre) ke liye khaad, beej, ya crop input ke liye interest-free loan."
+  },
+  {
+    "scheme_id": "nrsp_micro",
+    "name": "NRSP Microcredit",
+    "institution": "National Rural Support Programme",
+    "type": "low_interest",
+    "min_amount": 20000,
+    "max_amount": 200000,
+    "eligible_occupations": ["farmer", "vendor", "home_based_entrepreneur", "small_business"],
+    "min_trust_score": 45,
+    "min_age": 18,
+    "max_age": 60,
+    "required_documents": ["CNIC copy", "proof of income/business activity", "group membership (if applicable)"],
+    "region": "rural_priority",
+    "notes_ur": "Rural areas mein active, group-lending model bhi available hai."
+  },
+  {
+    "scheme_id": "nrsp_women",
+    "name": "NRSP Women Entrepreneur Support",
+    "institution": "National Rural Support Programme",
+    "type": "low_interest",
+    "min_amount": 10000,
+    "max_amount": 75000,
+    "eligible_occupations": ["home_based_entrepreneur"],
+    "min_trust_score": 30,
+    "min_age": 18,
+    "max_age": 60,
+    "gender_specific": "female",
+    "required_documents": ["CNIC copy", "basic business description"],
+    "region": "nationwide",
+    "notes_ur": "Khaas tor par ghar se kaam karne wali khawateen ke liye, kam documentation ke sath."
+  }
+]

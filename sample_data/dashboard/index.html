@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<title>QarzSaathi — Judge Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  :root{
+    --teal-900:#0d3b3a; --teal-700:#166361; --teal-500:#1f8b86;
+    --amber-500:#e8a13c; --amber-300:#f2c477;
+    --cream:#faf7f1; --ink:#1c2422; --ink-soft:#54615d;
+    --line:#dfe3e0; --danger:#b3432f; --warn:#c17f1f; --ok:#1f8b5c;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--cream); color:var(--ink);
+    font-family:'Segoe UI',-apple-system,sans-serif; line-height:1.5;
+  }
+  .topbar{
+    background:linear-gradient(135deg,var(--teal-900),var(--teal-700));
+    color:white; padding:22px 32px; display:flex; align-items:center; justify-content:space-between;
+  }
+  .topbar h1{margin:0; font-size:22px; font-weight:700; letter-spacing:0.2px;}
+  .topbar .tagline{font-size:13px; color:var(--amber-300); margin-top:2px;}
+  .bars{display:flex; gap:3px; align-items:flex-end; height:22px;}
+  .bars div{width:6px; background:var(--amber-500); border-radius:2px 2px 0 0;}
+  main{max-width:1100px; margin:0 auto; padding:28px 24px 60px;}
+  .grid{display:grid; grid-template-columns:280px 1fr; gap:24px;}
+  @media (max-width:800px){.grid{grid-template-columns:1fr;}}
+  .panel{
+    background:white; border:1px solid var(--line); border-radius:10px; padding:20px;
+  }
+  .panel h2{margin:0 0 14px; font-size:15px; color:var(--teal-900); font-weight:700;}
+  .user-row{
+    padding:10px 12px; border-radius:8px; cursor:pointer; margin-bottom:6px;
+    border:1px solid transparent; font-size:14px;
+  }
+  .user-row:hover{background:#f4f1ea;}
+  .user-row.active{background:var(--teal-900); color:white;}
+  .user-row .sub{font-size:12px; color:var(--ink-soft);}
+  .user-row.active .sub{color:var(--amber-300);}
+  .score-hero{
+    display:flex; align-items:center; gap:20px; padding:18px 0 22px; border-bottom:1px solid var(--line);
+  }
+  .score-num{font-size:52px; font-weight:800; color:var(--teal-900);}
+  .score-max{font-size:18px; color:var(--ink-soft);}
+  .badge{
+    display:inline-block; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600;
+  }
+  .badge.high{background:#e3f3ec; color:var(--ok);}
+  .badge.medium{background:#fbf1de; color:var(--warn);}
+  .badge.low{background:#fbeae6; color:var(--danger);}
+  .breakdown-row{padding:12px 0; border-bottom:1px dashed var(--line);}
+  .breakdown-row:last-child{border-bottom:none;}
+  .breakdown-label{display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:5px;}
+  .track{background:#eee; border-radius:6px; height:8px; overflow:hidden;}
+  .fill{height:100%; background:linear-gradient(90deg,var(--teal-500),var(--amber-500));}
+  .explain{font-size:12.5px; color:var(--ink-soft); margin-top:4px;}
+  .scheme-card{
+    border:1px solid var(--line); border-radius:8px; padding:14px; margin-bottom:10px;
+  }
+  .scheme-card.eligible{border-left:4px solid var(--ok);}
+  .scheme-card.noteligible{border-left:4px solid var(--line); opacity:0.7;}
+  .scheme-name{font-weight:700; font-size:14px;}
+  .scheme-inst{font-size:12px; color:var(--ink-soft); margin-bottom:6px;}
+  .reason{font-size:12.5px; color:var(--ok); margin:2px 0;}
+  .unmet{font-size:12.5px; color:var(--danger); margin:2px 0;}
+  .empty{color:var(--ink-soft); font-size:13px; padding:20px 0; text-align:center;}
+  .tabs{display:flex; gap:6px; margin-bottom:16px;}
+  .tab{
+    padding:8px 14px; border-radius:7px; font-size:13px; font-weight:600; cursor:pointer;
+    border:1px solid var(--line); background:white; color:var(--ink-soft);
+  }
+  .tab.active{background:var(--teal-900); color:white; border-color:var(--teal-900);}
+  .verdict-box{padding:16px; border-radius:8px; margin-top:10px;}
+  .verdict-box.exploitative{background:#fbeae6; border:1px solid #e8b3a4;}
+  .verdict-box.borderline{background:#fbf1de; border:1px solid #edcf99;}
+  .verdict-box.fair{background:#e3f3ec; border:1px solid #a9dcc3;}
+  .footer-note{margin-top:30px; font-size:12px; color:var(--ink-soft); text-align:center;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+const API_BASE = "http://localhost:8000";
+
+function ScoreBar({ label, value, weight, explain }) {
+  return (
+    <div className="breakdown-row">
+      <div className="breakdown-label">
+        <span>{label}</span>
+        <span>{Math.round(value * 100)}% raw · weight {Math.round(weight * 100)}%</span>
+      </div>
+      <div className="track"><div className="fill" style={{ width: `${value * 100}%` }} /></div>
+      <div className="explain">{explain}</div>
+    </div>
+  );
+}
+
+function Dashboard() {
+  const [users, setUsers] = useState([]);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [scoreDetail, setScoreDetail] = useState(null);
+  const [matches, setMatches] = useState(null);
+  const [tab, setTab] = useState("score");
+  const [fdInputs, setFdInputs] = useState({ principal: 20000, total: 32000, months: 6, cropTied: true });
+  const [fdResult, setFdResult] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/dashboard/users-summary`)
+      .then(r => r.json())
+      .then(d => setUsers(d.users || []))
+      .catch(() => setError("Backend API se connect nahi ho saka. Kya server chal raha hai?"));
+  }, []);
+
+  useEffect(() => {
+    if (!selectedUser) return;
+    fetch(`${API_BASE}/users/${selectedUser.user_id}/compute-score`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: selectedUser.user_id }),
+    }).then(r => r.json()).then(setScoreDetail);
+
+    fetch(`${API_BASE}/users/${selectedUser.user_id}/match-schemes`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: selectedUser.user_id, loan_amount_needed: 40000 }),
+    }).then(r => r.json()).then(d => setMatches(d.matches || []));
+  }, [selectedUser]);
+
+  const runFairDealCheck = () => {
+    if (!selectedUser) return;
+    fetch(`${API_BASE}/users/${selectedUser.user_id}/fair-deal-check`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        user_id: selectedUser.user_id,
+        principal_amount: Number(fdInputs.principal),
+        total_repayment_amount: Number(fdInputs.total),
+        repayment_period_months: Number(fdInputs.months),
+        crop_tied: fdInputs.cropTied,
+        forces_sale_to_lender: fdInputs.cropTied,
+        description_raw: "Judge dashboard test",
+      }),
+    }).then(r => r.json()).then(setFdResult);
+  };
+
+  return (
+    <div>
+      <div className="topbar">
+        <div>
+          <h1>QarzSaathi — Judge Dashboard</h1>
+          <div className="tagline">Har Hisaab Ka Saathi</div>
+        </div>
+        <div className="bars">
+          <div style={{ height: "8px" }}></div><div style={{ height: "12px" }}></div>
+          <div style={{ height: "16px" }}></div><div style={{ height: "20px" }}></div>
+          <div style={{ height: "22px", background: "#fff" }}></div>
+        </div>
+      </div>
+      <main>
+        {error && <div className="panel" style={{ marginBottom: 16, color: "#b3432f" }}>{error}</div>}
+        <div className="grid">
+          <div className="panel">
+            <h2>Sample Users</h2>
+            {users.length === 0 && <div className="empty">Koi user nahi mila.<br />Backend se registered users yahan dikhenge.</div>}
+            {users.map(u => (
+              <div key={u.user_id}
+                   className={`user-row ${selectedUser?.user_id === u.user_id ? "active" : ""}`}
+                   onClick={() => { setSelectedUser(u); setTab("score"); setFdResult(null); }}>
+                <div>{u.occupation} · {u.age}y</div>
+                <div className="sub">{u.user_id} {u.score != null ? `· score ${u.score}` : ""}</div>
+              </div>
+            ))}
+          </div>
+
+          <div>
+            {!selectedUser && <div className="panel"><div className="empty">Ek user select karein details dekhne ke liye.</div></div>}
+
+            {selectedUser && (
+              <div className="panel">
+                <div className="tabs">
+                  <div className={`tab ${tab === "score" ? "active" : ""}`} onClick={() => setTab("score")}>Trust Score</div>
+                  <div className={`tab ${tab === "schemes" ? "active" : ""}`} onClick={() => setTab("schemes")}>Scheme Matches</div>
+                  <div className={`tab ${tab === "fairdeal" ? "active" : ""}`} onClick={() => setTab("fairdeal")}>Fair Deal Check</div>
+                </div>
+
+                {tab === "score" && scoreDetail && (
+                  <div>
+                    <div className="score-hero">
+                      <div>
+                        <span className="score-num">{scoreDetail.score}</span>
+                        <span className="score-max"> /100</span>
+                      </div>
+                      <span className={`badge ${scoreDetail.confidence_band}`}>{scoreDetail.confidence_band} confidence</span>
+                    </div>
+                    {scoreDetail.is_cold_start && (
+                      <div className="verdict-box borderline">Cold-start score — user ke paas abhi tak koi transaction data nahi tha.</div>
+                    )}
+                    <h2 style={{ marginTop: 18 }}>Score Breakdown (Explainable)</h2>
+                    {scoreDetail.breakdown.map((b, i) => (
+                      <ScoreBar key={i} label={b.component.replace(/_/g, " ")}
+                                value={b.raw_value} weight={b.weight} explain={b.explanation_en} />
+                    ))}
+                  </div>
+                )}
+
+                {tab === "schemes" && (
+                  <div>
+                    <h2>Matched Microfinance Schemes</h2>
+                    {(!matches || matches.length === 0) && <div className="empty">Koi match nahi mila.</div>}
+                    {matches && matches.map(m => (
+                      <div key={m.scheme_id} className={`scheme-card ${m.is_eligible ? "eligible" : "noteligible"}`}>
+                        <div className="scheme-name">{m.name}</div>
+                        <div className="scheme-inst">{m.institution}</div>
+                        {m.match_reasons.map((r, i) => <div key={i} className="reason">✓ {r}</div>)}
+                        {m.unmet_criteria.map((u, i) => <div key={i} className="unmet">✗ {u}</div>)}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {tab === "fairdeal" && (
+                  <div>
+                    <h2>Fair Deal Check — Live Demo</h2>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12 }}>
+                      <label style={{ fontSize: 12 }}>Principal (Rs)
+                        <input type="number" value={fdInputs.principal}
+                               onChange={e => setFdInputs({ ...fdInputs, principal: e.target.value })}
+                               style={{ width: "100%", padding: 6, marginTop: 4 }} />
+                      </label>
+                      <label style={{ fontSize: 12 }}>Total Repayment (Rs)
+                        <input type="number" value={fdInputs.total}
+                               onChange={e => setFdInputs({ ...fdInputs, total: e.target.value })}
+                               style={{ width: "100%", padding: 6, marginTop: 4 }} />
+                      </label>
+                      <label style={{ fontSize: 12 }}>Period (months)
+                        <input type="number" value={fdInputs.months}
+                               onChange={e => setFdInputs({ ...fdInputs, months: e.target.value })}
+                               style={{ width: "100%", padding: 6, marginTop: 4 }} />
+                      </label>
+                      <label style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 6, marginTop: 18 }}>
+                        <input type="checkbox" checked={fdInputs.cropTied}
+                               onChange={e => setFdInputs({ ...fdInputs, cropTied: e.target.checked })} />
+                        Crop-tied / forced resale
+                      </label>
+                    </div>
+                    <button onClick={runFairDealCheck}
+                            style={{ background: "var(--teal-900)", color: "white", border: "none", padding: "10px 18px", borderRadius: 6, cursor: "pointer", fontWeight: 600 }}>
+                      Check This Deal
+                    </button>
+                    {fdResult && (
+                      <div className={`verdict-box ${fdResult.verdict}`}>
+                        <strong>Verdict: {fdResult.verdict.toUpperCase()}</strong> — implied annual rate ~{fdResult.implied_annual_rate_pct}%
+                        <div style={{ whiteSpace: "pre-line", marginTop: 8, fontSize: 13 }}>{fdResult.plain_language_explanation_ur}</div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="footer-note">QarzSaathi · Bano Qabil AI Hackathon 2026 · Financial Inclusion Track · Judge/Demo Dashboard</div>
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Dashboard />);
+</script>
+</body>
+</html>

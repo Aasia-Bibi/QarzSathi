@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<title>QarzSaathi Chat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Segoe UI',-apple-system,sans-serif;
+    background:#e5ddd5; height:100vh; display:flex; flex-direction:column;
+  }
+  .header{
+    background:#075e54; color:#fff; padding:14px 20px;
+    display:flex; align-items:center; gap:12px; flex-shrink:0;
+  }
+  .header .avatar{
+    width:40px; height:40px; border-radius:50%; background:#25d366;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; font-weight:700;
+  }
+  .header .name{font-size:17px; font-weight:600;}
+  .header .status{font-size:12px; color:#b0d9b1;}
+  .messages{
+    flex:1; overflow-y:auto; padding:16px 20px;
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .bubble{
+    max-width:75%; padding:10px 14px; border-radius:12px;
+    font-size:15px; line-height:1.45; white-space:pre-wrap;
+    word-wrap:break-word; position:relative;
+  }
+  .bubble.user{
+    align-self:flex-end; background:#dcf8c6; border-bottom-right-radius:4px;
+  }
+  .bubble.bot{
+    align-self:flex-start; background:#fff; border-bottom-left-radius:4px;
+  }
+  .bubble .time{
+    font-size:11px; color:#999; margin-top:4px; text-align:right;
+  }
+  .bubble .type-badge{
+    display:inline-block; font-size:11px; background:#075e54; color:#fff;
+    padding:2px 8px; border-radius:10px; margin-bottom:6px;
+  }
+  .typing{
+    align-self:flex-start; background:#fff; border-radius:12px;
+    padding:10px 14px; display:flex; gap:4px;
+  }
+  .typing span{
+    width:8px; height:8px; border-radius:50%; background:#999;
+    animation:blink 1.2s infinite both;
+  }
+  .typing span:nth-child(2){animation-delay:0.2s;}
+  .typing span:nth-child(3){animation-delay:0.4s;}
+  @keyframes blink{0%,80%,100%{opacity:.3;}40%{opacity:1;}}
+  .input-bar{
+    background:#f0f0f0; padding:10px 14px; display:flex; gap:10px;
+    align-items:flex-end; flex-shrink:0;
+  }
+  .input-bar .attach-btn, .input-bar .send-btn{
+    width:42px; height:42px; border-radius:50%; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+    flex-shrink:0;
+  }
+  .input-bar .attach-btn{background:#fff; color:#54656f;}
+  .input-bar .send-btn{background:#075e54; color:#fff;}
+  .input-bar input[type=text]{
+    flex:1; border:none; border-radius:20px; padding:10px 16px;
+    font-size:15px; background:#fff; outline:none;
+  }
+  .preview{
+    padding:6px 14px; background:#f7f7f7; border-top:1px solid #ddd;
+    display:none; align-items:center; gap:10px; flex-shrink:0;
+  }
+  .preview img{width:50px; height:50px; border-radius:6px; object-fit:cover;}
+  .preview .remove{
+    background:#e74c3c; color:#fff; border:none; border-radius:50%;
+    width:24px; height:24px; cursor:pointer; font-size:14px;
+  }
+  .preview.show{display:flex;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="avatar">Q</div>
+  <div>
+    <div class="name">QarzSaathi</div>
+    <div class="status">online</div>
+  </div>
+</div>
+
+<div class="messages" id="messages"></div>
+
+<div class="preview" id="preview">
+  <img id="previewImg" src="" alt="preview" />
+  <span id="previewName"></span>
+  <button class="remove" onclick="clearImage()">&times;</button>
+</div>
+
+<div class="input-bar">
+  <button class="attach-btn" onclick="document.getElementById('fileInput').click()" title="Attach image">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+  </button>
+  <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="onFileSelect(event)" />
+  <input type="text" id="msgInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMessage()" />
+  <button class="send-btn" onclick="sendMessage()" title="Send">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+  </button>
+</div>
+
+<script>
+// Auto-detect backend URL: use an injected env value if present, otherwise fall back
+// to the same host:port when served from the FastAPI process, or localhost for local dev.
+const API_BASE = window.QARZSAATHI_API_BASE || (location.hostname === "localhost" ? "http://localhost:8000" : "");
+const sessionId = "chat_" + Math.random().toString(36).substring(2, 10);
+let pendingImage = null;
+
+const messagesEl = document.getElementById("messages");
+const msgInput = document.getElementById("msgInput");
+
+function addBubble(text, side, replyType) {
+  const div = document.createElement("div");
+  div.className = "bubble " + side;
+  if (replyType && side === "bot") {
+    const badge = document.createElement("span");
+    badge.className = "type-badge";
+    const labels = {score_result:"Trust Score", scheme_match:"Schemes", fair_deal_verdict:"Fair Deal", ocr_result:"Document"};
+    badge.textContent = labels[replyType] || replyType;
+    div.appendChild(badge);
+    div.appendChild(document.createElement("br"));
+  }
+  const span = document.createElement("span");
+  span.textContent = text;
+  div.appendChild(span);
+  const time = document.createElement("div");
+  time.className = "time";
+  time.textContent = new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  div.appendChild(time);
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function showTyping() {
+  const div = document.createElement("div");
+  div.className = "typing";
+  div.id = "typing";
+  div.innerHTML = "<span></span><span></span><span></span>";
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function hideTyping() {
+  const el = document.getElementById("typing");
+  if (el) el.remove();
+}
+
+function onFileSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    pendingImage = ev.target.result.split(",")[1];
+    document.getElementById("previewImg").src = ev.target.result;
+    document.getElementById("previewName").textContent = file.name;
+    document.getElementById("preview").classList.add("show");
+  };
+  reader.readAsDataURL(file);
+  e.target.value = "";
+}
+
+function clearImage() {
+  pendingImage = null;
+  document.getElementById("preview").classList.remove("show");
+}
+
+async function sendMessage() {
+  const text = msgInput.value.trim();
+  if (!text && !pendingImage) return;
+
+  if (text) addBubble(text, "user");
+  else if (pendingImage) addBubble("[image attached]", "user");
+
+  const body = {session_id: sessionId, message: text || ""};
+  if (pendingImage) {
+    body.image_base64 = pendingImage;
+    clearImage();
+  }
+  msgInput.value = "";
+  showTyping();
+
+  try {
+    const resp = await fetch(API_BASE + "/chat/message", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body),
+    });
+    const data = await resp.json();
+    hideTyping();
+    addBubble(data.reply, "bot", data.reply_type);
+  } catch (err) {
+    hideTyping();
+    addBubble("Connection error. Is the backend running on " + API_BASE + "?", "bot");
+  }
+}
+
+// Kick off conversation on load
+window.addEventListener("load", async function() {
+  addBubble("", "user");
+  showTyping();
+  try {
+    const resp = await fetch(API_BASE + "/chat/message", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({session_id: sessionId, message: ""}),
+    });
+    const data = await resp.json();
+    hideTyping();
+    addBubble(data.reply, "bot", data.reply_type);
+  } catch (err) {
+    hideTyping();
+    addBubble("Connection error. Is the backend running on " + API_BASE + "?", "bot");
+  }
+  // Remove the empty user bubble we added
+  const bubbles = messagesEl.querySelectorAll(".bubble.user");
+  if (bubbles.length > 0 && bubbles[0].querySelector("span").textContent === "") {
+    bubbles[0].remove();
+  }
+});
+</script>
+</body>
+</html>

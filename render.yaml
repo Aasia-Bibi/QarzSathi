@@ -1,0 +1,14 @@
+# Render.com one-click deploy configuration for QarzSaathi
+# Paste this repo into Render "New Web Service" and it will build + run automatically.
+
+services:
+  - type: web
+    name: qarzsaathi
+    runtime: docker
+    plan: free
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false  # set this in the Render dashboard; optional, falls back to rule-based explanations
+      - key: PYTHONUNBUFFERED
+        value: "1"
+    healthCheckPath: /health
